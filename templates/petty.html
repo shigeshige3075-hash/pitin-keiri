@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}雑費{% endblock %}
+{% block content %}
+<div class="toolbar"><h2>雑費</h2></div>
+<p class="help">区分=「雑費」の支出のみを表示します。</p>
+
+<form method="get" class="filter-bar">
+  <div class="field"><label>対象月</label><input type="month" name="month" value="{{ month }}"></div>
+  <button class="btn btn-primary btn-sm">表示</button>
+</form>
+
+{% if rows %}
+<table>
+  <thead><tr><th>日付</th><th>店舗</th><th>支払先</th><th>項目</th><th class="num">金額</th><th>支払方法</th><th>備考</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.date }}</td><td>{{ r.store_name }}</td>
+      <td>{{ r.payee }}</td><td>{{ r.item }}</td>
+      <td class="num">{{ r.amount|yen }}</td>
+      <td><span class="badge">{{ r.payment_method }}</span></td>
+      <td>{{ r.note }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot><tr><td colspan="4">合計（{{ rows|length }}件）</td><td class="num">{{ total|yen }}</td><td colspan="2"></td></tr></tfoot>
+</table>
+{% else %}
+<div class="empty"><p>{{ month }} の雑費はありません。</p></div>
+{% endif %}
+{% endblock %}

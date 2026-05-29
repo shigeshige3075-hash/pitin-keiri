@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}CSV取込{% endblock %}
+{% block content %}
+<div class="toolbar"><h2>CSV取込</h2></div>
+
+<div class="card">
+  <h3>① 支出CSV</h3>
+  <p class="help">列: <code>{{ expense_fields|join(", ") }}</code> （順序固定、ヘッダ必須）</p>
+  <form method="post" action="{{ url_for('csv_import_expenses') }}" enctype="multipart/form-data">
+    <div class="row">
+      <div class="field" style="flex:2"><label>CSVファイル</label><input type="file" name="file" accept=".csv" required></div>
+      <div class="actions" style="align-self:flex-end;">
+        <button class="btn btn-primary">取り込む</button>
+        <a class="btn btn-secondary" href="{{ url_for('csv_sample', kind='expenses') }}">サンプルCSV</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>② 物販売上CSV</h3>
+  <p class="help">列: <code>{{ sales_fields|join(", ") }}</code> （<code>amount</code> 空欄なら <code>quantity × unit_price</code>）</p>
+  <form method="post" action="{{ url_for('csv_import_sales') }}" enctype="multipart/form-data">
+    <div class="row">
+      <div class="field" style="flex:2"><label>CSVファイル</label><input type="file" name="file" accept=".csv" required></div>
+      <div class="actions" style="align-self:flex-end;">
+        <button class="btn btn-primary">取り込む</button>
+        <a class="btn btn-secondary" href="{{ url_for('csv_sample', kind='sales') }}">サンプルCSV</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>③ ネットバンキングCSV（出金のみ自動仕訳）</h3>
+  <p class="help">列: <code>{{ bank_fields|join(", ") }}</code><br>
+     出金額(<code>withdrawal</code>)がある行を支出として取込、摘要から区分を自動推定（電気/通信/家賃/税金 等）。<br>
+     <strong>店舗が特定できないため、既定店舗を選んでください</strong>（取込後に各支出を編集して正しい店舗に振り分け）。</p>
+  <form method="post" action="{{ url_for('csv_import_bank') }}" enctype="multipart/form-data">
+    <div class="row">
+      <div class="field"><label>既定店舗</label>
+        <select name="default_store">
+          <option value="共通" selected>共通</option>
+          <option value="本社">本社</option>
+          <option value="大久保">大久保</option>
+          <option value="加古川">加古川</option>
+          <option value="西神南">西神南</option>
+        </select>
+      </div>
+      <div class="field" style="flex:2"><label>CSVファイル</label><input type="file" name="file" accept=".csv" required></div>
+      <div class="actions" style="align-self:flex-end;">
+        <button class="btn btn-primary">取り込む</button>
+        <a class="btn btn-secondary" href="{{ url_for('csv_sample', kind='bank') }}">サンプルCSV</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>CSV形式の注意</h3>
+  <ul>
+    <li>1行目はヘッダ行（列名）</li>
+    <li>文字コードは UTF-8（BOM付き可）または Shift_JIS どちらでも自動判定</li>
+    <li>金額にカンマ・円記号OK（例: <code>¥32,000</code>）</li>
+    <li>日付は <code>YYYY-MM-DD</code>、<code>YYYY/M/D</code>、<code>YYYY.M.D</code> いずれでもOK</li>
+    <li>未登録の店舗・区分名はエラーになります → 「設定」で先にマスタを整えてください</li>
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}備品台帳{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h2>備品台帳</h2>
+  <div class="actions"><a class="btn btn-primary" href="{{ url_for('inventory_new') }}">＋ 備品を追加</a></div>
+</div>
+
+<form method="get" class="filter-bar">
+  <div class="field"><label>店舗</label>
+    <select name="store"><option value="">全て</option>
+      {% for s in stores %}<option value="{{ s.name }}" {{ 'selected' if store==s.name }}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field"><label>状態</label>
+    <select name="status"><option value="">全て</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if status==s }}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-primary btn-sm">絞り込み</button>
+</form>
+
+{% if rows %}
+<table>
+  <thead><tr>
+    <th>取得日</th><th>店舗</th><th>品名</th>
+    <th class="num">数量</th><th class="num">単価</th><th class="num">取得価額</th>
+    <th class="num">耐用年数</th><th>状態</th><th>場所</th><th>備考</th><th></th>
+  </tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.acquired_date }}</td><td>{{ r.store_name }}</td><td>{{ r.name }}</td>
+      <td class="num">{{ r.quantity }}</td>
+      <td class="num">{{ r.unit_cost|yen }}</td>
+      <td class="num">{{ r.total_cost|yen }}</td>
+      <td class="num">{{ r.useful_life_years }}</td>
+      <td>{{ r.status }}</td><td>{{ r.location }}</td><td>{{ r.note }}</td>
+      <td>
+        <a class="btn btn-sm btn-secondary" href="{{ url_for('inventory_edit', iid=r.id) }}">編集</a>
+        <form method="post" action="{{ url_for('inventory_delete', iid=r.id) }}" style="display:inline" onsubmit="return confirm('削除しますか？')">
+          <button class="btn btn-sm btn-danger">削除</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot><tr><td colspan="5">取得価額合計（{{ rows|length }}件）</td><td class="num">{{ total_cost|yen }}</td><td colspan="5"></td></tr></tfoot>
+</table>
+{% else %}
+<div class="empty">
+  <p>備品が登録されていません。</p>
+  <p><a class="btn btn-primary" href="{{ url_for('inventory_new') }}">最初の備品を追加</a></p>
+</div>
+{% endif %}
+{% endblock %}

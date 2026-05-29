@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}支出管理{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h2>支出管理</h2>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('expense_new') }}">＋ 支出を追加</a>
+    <a class="btn btn-secondary" href="{{ url_for('csv_import') }}">CSV取込</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <div class="field"><label>対象月</label><input type="month" name="month" value="{{ month }}"></div>
+  <div class="field"><label>店舗</label>
+    <select name="store"><option value="">全て</option>
+      {% for s in stores %}<option value="{{ s.name }}" {{ 'selected' if store==s.name }}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field"><label>区分</label>
+    <select name="category"><option value="">全て</option>
+      {% for c in categories %}<option value="{{ c.name }}" {{ 'selected' if category==c.name }}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field"><label>キーワード</label><input type="text" name="q" value="{{ q }}" placeholder="支払先・項目・対象者・備考"></div>
+  <button class="btn btn-primary btn-sm">絞り込み</button>
+</form>
+
+{% if rows %}
+<table>
+  <thead><tr>
+    <th>日付</th><th>店舗</th><th>区分</th><th>支払先</th><th>項目</th>
+    <th>対象者</th><th class="num">金額</th><th>支払方法</th><th>備考</th><th></th>
+  </tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.date }}</td>
+      <td>{{ r.store_name }}</td>
+      <td>{{ r.category_name }}</td>
+      <td>{{ r.payee }}</td>
+      <td>{{ r.item }}</td>
+      <td>{{ r.person }}</td>
+      <td class="num">{{ r.amount|yen }}</td>
+      <td><span class="badge {{ 'cash' if r.payment_method=='現金' else 'transfer' if r.payment_method=='振込' else 'card' if r.payment_method=='クレジット' }}">{{ r.payment_method }}</span></td>
+      <td>{{ r.note }}</td>
+      <td>
+        <a class="btn btn-sm btn-secondary" href="{{ url_for('expense_edit', eid=r.id) }}">編集</a>
+        <form method="post" action="{{ url_for('expense_delete', eid=r.id) }}" style="display:inline" onsubmit="return confirm('削除しますか？')">
+          <button class="btn btn-sm btn-danger">削除</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot><tr><td colspan="6">合計（{{ rows|length }}件）</td><td class="num">{{ total|yen }}</td><td colspan="3"></td></tr></tfoot>
+</table>
+{% else %}
+<div class="empty">
+  <p>該当する支出はありません。</p>
+  <p><a class="btn btn-primary" href="{{ url_for('expense_new') }}">最初の支出を追加</a></p>
+</div>
+{% endif %}
+{% endblock %}

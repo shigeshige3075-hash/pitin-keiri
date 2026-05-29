@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}経理システム{% endblock %} | PIT IN 経理</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>PIT IN 経理</h1>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active=='dashboard' }}">ダッシュボード</a>
+      <div class="section">取引</div>
+      <a href="{{ url_for('expenses_list') }}" class="{{ 'active' if active=='expenses' }}">支出管理</a>
+      <a href="{{ url_for('sales_list') }}"    class="{{ 'active' if active=='sales' }}">物販売上</a>
+      <a href="{{ url_for('cash_book') }}"     class="{{ 'active' if active=='cash' }}">現金出納帳</a>
+      <a href="{{ url_for('petty') }}"         class="{{ 'active' if active=='petty' }}">雑費</a>
+      <a href="{{ url_for('inventory_list') }}" class="{{ 'active' if active=='inventory' }}">備品台帳</a>
+      <div class="section">取込・出力</div>
+      <a href="{{ url_for('csv_import') }}"    class="{{ 'active' if active=='csv' }}">CSV取込</a>
+      <a href="{{ url_for('pdf_upload') }}"    class="{{ 'active' if active=='pdf' }}">PDF読取</a>
+      <a href="{{ url_for('export') }}"        class="{{ 'active' if active=='export' }}">仕訳・月次出力</a>
+      <div class="section">設定</div>
+      <a href="{{ url_for('settings') }}"      class="{{ 'active' if active=='settings' }}">マスタ管理</a>
+    </nav>
+  </aside>
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

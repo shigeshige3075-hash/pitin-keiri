@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}ダッシュボード{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h2>ダッシュボード（{{ month }}）</h2>
+  <form method="get" class="filter-bar" style="margin:0;">
+    <div class="field"><label>対象月</label><input type="month" name="month" value="{{ month }}"></div>
+    <button class="btn btn-primary btn-sm">表示</button>
+  </form>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="label">物販売上 ({{ sales_count }}件)</div>
+    <div class="value positive">¥{{ sales_total|yen }}</div>
+  </div>
+  <div class="kpi">
+    <div class="label">経費合計 ({{ expense_count }}件)</div>
+    <div class="value negative">¥{{ expense_total|yen }}</div>
+  </div>
+  <div class="kpi">
+    <div class="label">差引（売上−経費）</div>
+    <div class="value {{ 'positive' if diff>=0 else 'negative' }}">¥{{ diff|yen }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>店舗別サマリー</h3>
+  {% if by_store and (sales_total or expense_total) %}
+  <table>
+    <thead><tr><th>店舗</th><th class="num">売上</th><th class="num">経費</th><th class="num">差引</th></tr></thead>
+    <tbody>
+      {% for r in by_store %}
+      <tr>
+        <td>{{ r.store }}</td>
+        <td class="num">{{ r.sales|yen }}</td>
+        <td class="num">{{ r.expense|yen }}</td>
+        <td class="num">{{ (r.sales - r.expense)|yen }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty">
+      <p>{{ month }} のデータはまだありません。</p>
+      <p><a class="btn btn-primary" href="{{ url_for('csv_import') }}">CSVで取込</a>
+         <a class="btn btn-secondary" href="{{ url_for('expense_new') }}">支出を追加</a>
+         <a class="btn btn-secondary" href="{{ url_for('sale_new') }}">売上を追加</a></p>
+    </div>
+  {% endif %}
+</div>
+
+{% if by_category %}
+<div class="card">
+  <h3>区分別 経費トップ</h3>
+  <table>
+    <thead><tr><th>区分</th><th class="num">金額</th></tr></thead>
+    <tbody>
+      {% for r in by_category %}
+      <tr><td>{{ r.category }}</td><td class="num">{{ r.amount|yen }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

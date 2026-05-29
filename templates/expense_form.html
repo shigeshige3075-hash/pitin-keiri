@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ '支出編集' if row else '支出追加' }}{% endblock %}
+{% block content %}
+<div class="toolbar"><h2>{{ '支出編集' if row else '支出追加' }}</h2></div>
+<form method="post" class="card">
+  <div class="row">
+    <div class="field"><label>日付 *</label>
+      <input type="date" name="date" required value="{{ row.date if row else today }}">
+    </div>
+    <div class="field"><label>店舗 *</label>
+      <select name="store" required>
+        {% for s in stores %}<option value="{{ s.name }}" {{ 'selected' if row and row.store_id==s.id }}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label>区分 *</label>
+      <select name="category" required>
+        {% for c in categories %}<option value="{{ c.name }}" {{ 'selected' if row and row.category_id==c.id }}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label>金額(円) *</label>
+      <input type="number" name="amount" required min="0" step="1" value="{{ row.amount if row else '' }}">
+    </div>
+    <div class="field"><label>支払方法</label>
+      <select name="payment_method">
+        <option value="">-</option>
+        {% for m in methods %}<option value="{{ m }}" {{ 'selected' if row and row.payment_method==m }}>{{ m }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label>支払先</label><input type="text" name="payee" value="{{ row.payee if row else '' }}"></div>
+    <div class="field"><label>項目</label><input type="text" name="item" value="{{ row.item if row else '' }}"></div>
+    <div class="field"><label>対象者</label><input type="text" name="person" value="{{ row.person if row else '' }}"></div>
+  </div>
+  <div class="row">
+    <div class="field" style="flex:2"><label>備考</label><input type="text" name="note" value="{{ row.note if row else '' }}"></div>
+    <div class="field" style="flex:2"><label>PDFパス</label><input type="text" name="pdf_path" value="{{ row.pdf_path if row else '' }}" placeholder="任意：請求書PDFのパス"></div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary">{{ '更新' if row else '登録' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('expenses_list') }}">キャンセル</a>
+  </div>
+</form>
+{% endblock %}

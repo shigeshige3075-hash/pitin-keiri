@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ '備品編集' if row else '備品追加' }}{% endblock %}
+{% block content %}
+<div class="toolbar"><h2>{{ '備品編集' if row else '備品追加' }}</h2></div>
+<form method="post" class="card">
+  <div class="row">
+    <div class="field"><label>取得日 *</label>
+      <input type="date" name="acquired_date" required value="{{ row.acquired_date if row else today }}">
+    </div>
+    <div class="field"><label>店舗 *</label>
+      <select name="store" required>
+        {% for s in stores %}<option value="{{ s.name }}" {{ 'selected' if row and row.store_id==s.id }}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label>状態</label>
+      <select name="status">
+        {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if row and row.status==s }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field" style="flex:2"><label>品名 *</label>
+      <input type="text" name="name" required value="{{ row.name if row else '' }}">
+    </div>
+    <div class="field"><label>数量</label>
+      <input type="number" name="quantity" min="1" step="1" value="{{ row.quantity if row else 1 }}">
+    </div>
+    <div class="field"><label>単価</label>
+      <input type="number" name="unit_cost" min="0" step="1" value="{{ row.unit_cost if row else '' }}">
+    </div>
+    <div class="field"><label>取得価額</label>
+      <input type="number" name="total_cost" min="0" step="1" value="{{ row.total_cost if row else '' }}">
+      <p class="help">空欄なら 数量×単価</p>
+    </div>
+    <div class="field"><label>耐用年数(年)</label>
+      <input type="number" name="useful_life_years" min="0" step="1" value="{{ row.useful_life_years if row else '' }}">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label>設置場所</label><input type="text" name="location" value="{{ row.location if row else '' }}"></div>
+    <div class="field" style="flex:2"><label>備考</label><input type="text" name="note" value="{{ row.note if row else '' }}"></div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary">{{ '更新' if row else '登録' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('inventory_list') }}">キャンセル</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,29 @@
+# データベース（init_db.py で再生成可能）
+keiri.db
+*.db-journal
+
+# アップロードされたPDF（個別の請求書など）
+uploads/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.venv/
+venv/
+
+# 環境変数（APIキーなど秘密情報）
+.env
+.env.local
+
+# macOS
+.DS_Store
+
+# エディタ
+.vscode/
+.idea/
+*.swp
+*~

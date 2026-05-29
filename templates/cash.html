@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}現金出納帳{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h2>現金出納帳</h2>
+</div>
+<p class="help">支払方法=「現金」の取引のみ表示します。物販売上（現金）が入金、経費（現金）が出金。</p>
+
+<form method="get" class="filter-bar">
+  <div class="field"><label>対象月</label><input type="month" name="month" value="{{ month }}"></div>
+  <div class="field"><label>店舗</label>
+    <select name="store"><option value="">全て</option>
+      {% for s in stores %}<option value="{{ s.name }}" {{ 'selected' if store==s.name }}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-primary btn-sm">表示</button>
+</form>
+
+<div class="kpi-grid" style="margin-bottom:14px;">
+  <div class="kpi"><div class="label">入金合計</div><div class="value positive">¥{{ in_total|yen }}</div></div>
+  <div class="kpi"><div class="label">出金合計</div><div class="value negative">¥{{ out_total|yen }}</div></div>
+  <div class="kpi"><div class="label">残（入金−出金）</div><div class="value {{ 'positive' if balance>=0 else 'negative' }}">¥{{ balance|yen }}</div></div>
+</div>
+
+{% if rows %}
+<table>
+  <thead><tr>
+    <th>日付</th><th>店舗</th><th>内容</th>
+    <th class="num">入金</th><th class="num">出金</th><th>備考</th>
+  </tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.date }}</td>
+      <td>{{ r.store_name }}</td>
+      <td>{{ r.detail }}</td>
+      <td class="num">{{ r.in_amt|yen if r.in_amt else '' }}</td>
+      <td class="num">{{ r.out_amt|yen if r.out_amt else '' }}</td>
+      <td>{{ r.note }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><p>該当する現金取引はありません。</p></div>
+{% endif %}
+{% endblock %}

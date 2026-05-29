@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}仕訳・月次出力{% endblock %}
+{% block content %}
+<div class="toolbar"><h2>仕訳エクスポート・月次レポート</h2></div>
+
+<div class="card">
+  <h3>対象月を選択</h3>
+  <form method="get" class="row" style="margin:0;">
+    <div class="field"><label>月</label><input type="month" name="month" value="{{ month }}"></div>
+    <div class="actions" style="align-self:flex-end;">
+      <button class="btn btn-primary btn-sm">設定</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>① 月次レポート（Excel）</h3>
+  <p class="help">サマリー／経費の店舗×区分集計／経費明細／売上明細 の4シート構成。会議資料・印刷用。</p>
+  <a class="btn btn-primary" href="{{ url_for('export_monthly', month=month) }}">{{ month }} の月次レポートをダウンロード</a>
+</div>
+
+<div class="card" style="border: 2px solid #4a90e2;">
+  <h3>② 弥生会計 取込CSV（会計士提出用・メイン）</h3>
+  <p class="help">弥生会計の「仕訳日記帳インポート」形式に準拠。<strong>文字コード Shift_JIS / 改行 CRLF / 識別フラグ 2000</strong>、25列構成。<br>
+     店舗名は「部門」列に格納。税区分・税額は税込ベースで自動計算（10%対象は内税 = 金額÷11）。</p>
+  <p style="margin: 14px 0;">
+    <a class="btn btn-primary" href="{{ url_for('export_journal', month=month, fmt='yayoi') }}" style="font-size:16px; padding:10px 20px;">
+      📥 {{ month }} の弥生インポートCSVをダウンロード
+    </a>
+  </p>
+  <h4>弥生に取り込む手順</h4>
+  <ol style="font-size:13px; color:#3a4555;">
+    <li>ダウンロードした CSV を会計士へ送付（または弥生会計を開き「ファイル → インポート → 仕訳日記帳」）</li>
+    <li>弥生側で勘定科目名が一致しない場合は、弥生の科目マスタに合わせて「マスタ管理」→ 経費区分名を編集してから再エクスポート</li>
+    <li>取込前に「弥生で部門設定」が必要（店舗ごとに大久保／加古川／西神南／本社／共通の部門を作成）</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h3>③ 他形式（必要に応じて）</h3>
+  <table>
+    <thead><tr><th>形式</th><th>用途</th><th></th></tr></thead>
+    <tbody>
+      <tr>
+        <td>汎用CSV</td>
+        <td>シンプルな日付/借方/貸方/金額/摘要/店舗/税区分の9列（UTF-8 BOM）</td>
+        <td><a class="btn btn-secondary btn-sm" href="{{ url_for('export_journal', month=month, fmt='generic') }}">DL</a></td>
+      </tr>
+      <tr>
+        <td>freee</td>
+        <td>freee 振替伝票形式（会計士がfreeeに移行した場合用）</td>
+        <td><a class="btn btn-secondary btn-sm" href="{{ url_for('export_journal', month=month, fmt='freee') }}">DL</a></td>
+      </tr>
+      <tr>
+        <td>マネーフォワード</td>
+        <td>MFクラウド会計 仕訳帳CSV形式</td>
+        <td><a class="btn btn-secondary btn-sm" href="{{ url_for('export_journal', month=month, fmt='mf') }}">DL</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>仕訳ルール（自動付与）</h3>
+  <ul style="font-size:13px; color:#3a4555;">
+    <li><strong>支出:</strong> 借方=区分（経費科目）/ 貸方=現金 or 未払金（クレジット）or 普通預金</li>
+    <li><strong>売上:</strong> 借方=現金 or 普通預金 / 貸方=「売上高（物販）」</li>
+    <li><strong>税区分:</strong> 給与・社会保険料・市民税・税金 → <code>対象外</code>、保険料 → <code>非課税仕入</code>、その他経費 → <code>課対仕入込10%</code>、売上 → <code>課対売上込10%</code></li>
+    <li><strong>税額:</strong> 10%税込として内税自動計算（金額 ÷ 11、四捨五入）</li>
+  </ul>
+  <p class="help">⚠ 税区分は内部の簡易ルールです。会計士の指示で修正が必要な場合、<code>report.py</code> の <code>EXPENSE_TAX</code> を直接編集するか、ご相談ください。</p>
+</div>
+{% endblock %}

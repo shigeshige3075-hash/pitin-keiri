@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}マスタ管理{% endblock %}
+{% block content %}
+<div class="toolbar"><h2>マスタ管理</h2></div>
+
+<div class="card">
+  <h3>店舗</h3>
+  <table>
+    <thead><tr><th>名前</th><th class="num">並び</th><th class="center">有効</th><th></th></tr></thead>
+    <tbody>
+      {% for s in stores %}
+      <tr>
+        <form method="post" action="{{ url_for('master_update', table='stores', rid=s.id) }}">
+          <td><input type="text" name="name" value="{{ s.name }}"></td>
+          <td class="num"><input type="number" name="sort_order" value="{{ s.sort_order }}" style="width:80px"></td>
+          <td class="center"><input type="checkbox" name="active" value="1" {{ 'checked' if s.active }}></td>
+          <td>
+            <button class="btn btn-sm btn-primary">保存</button>
+            <button class="btn btn-sm btn-danger" formaction="{{ url_for('master_delete', table='stores', rid=s.id) }}" onclick="return confirm('削除しますか？(関連支出があると失敗します)')">削除</button>
+          </td>
+        </form>
+      </tr>
+      {% endfor %}
+      <tr>
+        <form method="post" action="{{ url_for('master_add', table='stores') }}">
+          <td><input type="text" name="name" placeholder="新しい店舗名"></td>
+          <td class="num"><input type="number" name="sort_order" value="100" style="width:80px"></td>
+          <td></td>
+          <td><button class="btn btn-sm btn-primary">追加</button></td>
+        </form>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>経費区分</h3>
+  <table>
+    <thead><tr><th>名前</th><th class="num">並び</th><th class="center">有効</th><th></th></tr></thead>
+    <tbody>
+      {% for c in categories %}
+      <tr>
+        <form method="post" action="{{ url_for('master_update', table='categories', rid=c.id) }}">
+          <td><input type="text" name="name" value="{{ c.name }}"></td>
+          <td class="num"><input type="number" name="sort_order" value="{{ c.sort_order }}" style="width:80px"></td>
+          <td class="center"><input type="checkbox" name="active" value="1" {{ 'checked' if c.active }}></td>
+          <td>
+            <button class="btn btn-sm btn-primary">保存</button>
+            <button class="btn btn-sm btn-danger" formaction="{{ url_for('master_delete', table='categories', rid=c.id) }}" onclick="return confirm('削除しますか？')">削除</button>
+          </td>
+        </form>
+      </tr>
+      {% endfor %}
+      <tr>
+        <form method="post" action="{{ url_for('master_add', table='categories') }}">
+          <td><input type="text" name="name" placeholder="新しい区分"></td>
+          <td class="num"><input type="number" name="sort_order" value="200" style="width:80px"></td>
+          <td></td>
+          <td><button class="btn btn-sm btn-primary">追加</button></td>
+        </form>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>物販商品マスタ</h3>
+  <p class="help">登録すると売上入力時にサジェスト表示。マスタにない商品名も自由入力可能です。</p>
+  <table>
+    <thead><tr><th>商品名</th><th class="num">標準単価</th><th class="num">並び</th><th class="center">有効</th><th></th></tr></thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <form method="post" action="{{ url_for('master_update', table='products', rid=p.id) }}">
+          <td><input type="text" name="name" value="{{ p.name }}"></td>
+          <td class="num"><input type="number" name="unit_price" value="{{ p.unit_price }}" style="width:100px"></td>
+          <td class="num"><input type="number" name="sort_order" value="{{ p.sort_order }}" style="width:80px"></td>
+          <td class="center"><input type="checkbox" name="active" value="1" {{ 'checked' if p.active }}></td>
+          <td>
+            <button class="btn btn-sm btn-primary">保存</button>
+            <button class="btn btn-sm btn-danger" formaction="{{ url_for('master_delete', table='products', rid=p.id) }}" onclick="return confirm('削除しますか？')">削除</button>
+          </td>
+        </form>
+      </tr>
+      {% endfor %}
+      <tr>
+        <form method="post" action="{{ url_for('master_add', table='products') }}">
+          <td><input type="text" name="name" placeholder="新しい商品"></td>
+          <td class="num"><input type="number" name="unit_price" value="0" style="width:100px"></td>
+          <td class="num"><input type="number" name="sort_order" value="100" style="width:80px"></td>
+          <td></td>
+          <td><button class="btn btn-sm btn-primary">追加</button></td>
+        </form>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

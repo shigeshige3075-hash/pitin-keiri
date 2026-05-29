@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}物販売上{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h2>物販売上</h2>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('sale_new') }}">＋ 売上を追加</a>
+    <a class="btn btn-secondary" href="{{ url_for('csv_import') }}">CSV取込</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <div class="field"><label>対象月</label><input type="month" name="month" value="{{ month }}"></div>
+  <div class="field"><label>店舗</label>
+    <select name="store"><option value="">全て</option>
+      {% for s in stores %}<option value="{{ s.name }}" {{ 'selected' if store==s.name }}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-primary btn-sm">絞り込み</button>
+</form>
+
+{% if rows %}
+<div class="kpi-grid" style="margin-bottom:14px;">
+  <div class="kpi"><div class="label">件数</div><div class="value">{{ rows|length }}</div></div>
+  <div class="kpi"><div class="label">数量合計</div><div class="value">{{ qty }}</div></div>
+  <div class="kpi"><div class="label">売上合計</div><div class="value positive">¥{{ total|yen }}</div></div>
+</div>
+
+{% if by_product %}
+<div class="card">
+  <h3>商品別サマリー</h3>
+  <table>
+    <thead><tr><th>商品</th><th class="num">数量</th><th class="num">金額</th></tr></thead>
+    <tbody>
+      {% for r in by_product %}
+      <tr><td>{{ r.name }}</td><td class="num">{{ r.qty }}</td><td class="num">{{ r.amount|yen }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>明細</h3>
+  <table>
+    <thead><tr>
+      <th>日付</th><th>店舗</th><th>商品</th><th class="num">数量</th>
+      <th class="num">単価</th><th class="num">金額</th><th>支払方法</th>
+      <th>顧客</th><th>備考</th><th></th>
+    </tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.date }}</td>
+        <td>{{ r.store_name }}</td>
+        <td>{{ r.product_name }}</td>
+        <td class="num">{{ r.quantity }}</td>
+        <td class="num">{{ r.unit_price|yen }}</td>
+        <td class="num">{{ r.amount|yen }}</td>
+        <td><span class="badge {{ 'cash' if r.payment_method=='現金' else 'card' if r.payment_method=='クレジット' }}">{{ r.payment_method }}</span></td>
+        <td>{{ r.customer }}</td>
+        <td>{{ r.note }}</td>
+        <td>
+          <a class="btn btn-sm btn-secondary" href="{{ url_for('sale_edit', sid=r.id) }}">編集</a>
+          <form method="post" action="{{ url_for('sale_delete', sid=r.id) }}" style="display:inline" onsubmit="return confirm('削除しますか？')">
+            <button class="btn btn-sm btn-danger">削除</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">
+  <p>該当する売上はありません。</p>
+  <p><a class="btn btn-primary" href="{{ url_for('sale_new') }}">最初の売上を追加</a></p>
+</div>
+{% endif %}
+{% endblock %}

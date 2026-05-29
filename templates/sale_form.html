@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ '売上編集' if row else '売上追加' }}{% endblock %}
+{% block content %}
+<div class="toolbar"><h2>{{ '売上編集' if row else '売上追加' }}</h2></div>
+<form method="post" class="card">
+  <div class="row">
+    <div class="field"><label>日付 *</label>
+      <input type="date" name="date" required value="{{ row.date if row else today }}">
+    </div>
+    <div class="field"><label>店舗 *</label>
+      <select name="store" required>
+        {% for s in stores %}<option value="{{ s.name }}" {{ 'selected' if row and row.store_id==s.id }}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label>支払方法</label>
+      <select name="payment_method">
+        <option value="">-</option>
+        {% for m in methods %}<option value="{{ m }}" {{ 'selected' if row and row.payment_method==m }}>{{ m }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field" style="flex:2"><label>商品名 *</label>
+      <input type="text" name="product_name" required list="products"
+             value="{{ row.product_name if row else '' }}">
+      <datalist id="products">
+        {% for p in products %}<option value="{{ p.name }}">{% endfor %}
+      </datalist>
+      <p class="help">マスタにない商品名は自由入力可。後で「設定」で商品マスタに追加可能。</p>
+    </div>
+    <div class="field"><label>数量</label>
+      <input type="number" name="quantity" min="1" step="1" value="{{ row.quantity if row else 1 }}">
+    </div>
+    <div class="field"><label>単価</label>
+      <input type="number" name="unit_price" min="0" step="1" value="{{ row.unit_price if row else '' }}">
+    </div>
+    <div class="field"><label>金額</label>
+      <input type="number" name="amount" min="0" step="1" value="{{ row.amount if row else '' }}">
+      <p class="help">空欄なら 数量×単価</p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label>顧客</label><input type="text" name="customer" value="{{ row.customer if row else '' }}"></div>
+    <div class="field" style="flex:2"><label>備考</label><input type="text" name="note" value="{{ row.note if row else '' }}"></div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary">{{ '更新' if row else '登録' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('sales_list') }}">キャンセル</a>
+  </div>
+</form>
+{% endblock %}
